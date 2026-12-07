@@ -122,7 +122,7 @@ header,.tools,.time,.foot,.label,.tag,.const,.focus{z-index:4}
 .lvl.orta{background:rgba(255,200,110,.18);color:#ffe0a8}
 .lvl.zor{background:rgba(255,120,170,.2);color:#ffc4dc}
 .empty{grid-column:1/-1;margin:6px 0;color:#b9c0e8}
-body.page-open header,body.page-open .tools,body.page-open .time,body.page-open .foot,body.page-open .label,body.page-open .tag,body.page-open .focus{visibility:hidden!important}
+body.page-open header,body.page-open .tools,body.page-open .time,body.page-open .foot,body.page-open .handcam,body.page-open .label,body.page-open .tag,body.page-open .focus{visibility:hidden!important}
 /* Kaydırmalı bölüm sayfası: üstte sabit çubuk, altta alt alta dört bölüm */
 .page .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(20px,env(safe-area-inset-top)) max(5vw,20px,calc(50% - 620px + 5vw)) 18px;background:linear-gradient(180deg,rgba(3,4,11,.88) 35%,rgba(3,4,11,0))}
 .page .tabs{display:flex;gap:0 18px}
@@ -171,7 +171,23 @@ body.page-open header,body.page-open .tools,body.page-open .time,body.page-open 
   .foot{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px);max-width:calc(100vw - 40px)}
   .focus{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px)}
 }
+/* El kontrolü: kamera önizlemesi ve elin iskeleti */
+.handcam{position:fixed;left:max(5vw,20px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);z-index:4;width:250px;padding:10px;border-radius:18px;background:rgba(10,12,30,.72);border:1px solid rgba(200,210,255,.22);backdrop-filter:blur(8px)}
+.hc-view{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#05060f;transform:scaleX(-1)}
+.hc-view video,.hc-view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc-view video{opacity:.5}
+.hc-msg{margin:8px 2px 2px;font-size:14px;font-weight:600;color:#eef0ff}
+.hc-help{margin:2px;font-size:12.5px;line-height:1.45;color:#aab1da}
+.hcursor{position:fixed;left:0;top:0;z-index:6;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 16px rgba(169,155,255,.8);pointer-events:none;--p:0}
+.hcursor i{position:absolute;inset:5px;border-radius:50%;background:conic-gradient(rgba(255,210,122,.9) calc(var(--p) * 1turn),rgba(255,255,255,.08) 0)}
+.hcursor span{position:absolute;left:56px;top:50%;transform:translateY(-50%);padding:4px 12px;border-radius:999px;background:rgba(10,12,30,.85);border:1px solid rgba(200,210,255,.25);color:#fff;font:600 14px Sora,sans-serif;white-space:nowrap}
+.hcursor span:empty{display:none}
+body.page-open .hcursor{visibility:hidden!important}
+@media(max-width:900px){.handcam{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 214px);width:200px}}
 @media(max-width:600px){
+  .handcam{width:150px;padding:8px}
+  .hc-help{display:none}
+  .hc-msg{font-size:13px}
   header{max-width:calc(100vw - 84px)}
   .tools{flex-direction:column;align-items:flex-end;max-width:none}
   .tools .btn{width:44px;padding:0;justify-content:center}
@@ -213,7 +229,7 @@ body.page-open header,body.page-open .tools,body.page-open .time,body.page-open 
   </ul>
 </template>
 <template id="t-hobiler" data-title="Hobilerim">
-  <p>Kendimi birden fazla alanda geliştirmeyi severim, yeni diller öğrenmek hobilerim arasındadır.</p>
+  <p>Yazılım ve teknolojiyle ilgilenmek, boş zamanlarımda keyif aldığım uğraşlardan biri. Özellikle web tasarımı ve web geliştirme alanında kendimi geliştirmeyi, farklı web sitesi tasarımlarını incelemeyi ve kendi projelerim üzerinde çalışmayı seviyorum. HTML, CSS ve programlama dilleri üzerine çalışmalar yaparak öğrendiklerimi pratiğe dökmeye çalışıyorum. Bunun yanında kullanıcı dostu arayüzler tasarlamak, hazır web temalarını düzenlemek ve yeni dijital fikirler üzerinde düşünmek de ilgi alanlarım arasında. Yazılım dünyasındaki yenilikleri takip etmeyi ve yeni şeyler öğrenmeyi seviyorum.</p>
 </template>
 <template id="t-iletisim" data-title="İletişim">
   <p>Bana e-postayla ulaşabilirsin:</p>
@@ -248,6 +264,10 @@ body.page-open header,body.page-open .tools,body.page-open .time,body.page-open 
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="14" r="6"/><circle cx="19" cy="7" r="2.5"/></svg>
     <span>Gerçek boyutlar</span>
   </button>
+  <button id="hand" class="btn" type="button" aria-pressed="false" title="Kamerayla elinden kontrol et">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+    <span>El kontrolü</span>
+  </button>
   <button id="sound" class="btn" type="button" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M11 5 6 9H3v6h3l5 4z"/>
@@ -277,6 +297,13 @@ body.page-open header,body.page-open .tools,body.page-open .time,body.page-open 
   <input id="speed" type="range" min="-4" max="4" step="1" value="2">
 </section>
 
+<!-- El kontrolü: kameranın küçük önizlemesi (ayna gibi) ve algılanan el -->
+<div id="handCam" class="handcam" role="status" aria-live="polite" hidden>
+  <div class="hc-view"><video id="hcVideo" playsinline muted autoplay></video><canvas id="hcDraw" aria-hidden="true"></canvas></div>
+  <p id="hcMsg" class="hc-msg">Elini kameraya göster</p>
+  <p class="hc-help">👌 Başparmak ile işaret parmağını aç: yakınlaş, kapat: uzaklaş<br>✋ Elini kaydır: döndür<br>✊ Yumruk: sabitle<br>☝️ Gezegenin üstünde 1 sn tut: oraya git<br>✌️ Genel görünüm</p>
+</div>
+<div id="hcCursor" class="hcursor" aria-hidden="true" hidden><i></i><span></span></div>
 <div id="foot" class="foot">
   <div class="cred">
     <button id="credBtn" class="info" type="button" aria-expanded="false" aria-controls="credBox" aria-label="Kaynaklar" title="Kaynaklar">
@@ -1271,6 +1298,175 @@ function pageCamera(dt) {
   }
 }
 
+
+/* =========================================================
+   14) EL KONTROLÜ: kamera elini görür; parmaklarını açıp kapatarak
+   yakınlaşır, elini kaydırarak döndürürsün. El takibi Google'ın
+   MediaPipe modeliyle tarayıcıda çalışır, görüntü hiçbir yere gönderilmez.
+   Kütüphane ve model sadece düğmeye basılınca internetten yüklenir.
+   ========================================================= */
+const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const HAND_BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+const handBtn = document.getElementById('hand'), handSpan = handBtn.querySelector('span');
+const hc = document.getElementById('handCam'), hcView = hc.querySelector('.hc-view'), hcVideo = document.getElementById('hcVideo');
+const hcDraw = document.getElementById('hcDraw'), hcCtx = hcDraw.getContext('2d'), hcMsg = document.getElementById('hcMsg');
+let handOn = false, handBusy = false, landmarker = null, hcStream = null, hcLastT = -1, hcRaf = 0, hcHideT = 0;
+const hcCursor = document.getElementById('hcCursor'), hcCurName = hcCursor.querySelector('span');
+const hg = { seen: false, p: 0, x: 0, y: 0, msg: '', pose: 'none', cand: '', candN: 0, t: 0, cx: 0, cy: 0, target: null, dwell: 0, peace: 0, peaceDone: false };
+const HAND_ZOOM = 1.2, HAND_TURN = 2.2, HAND_TILT = 1.6, HAND_SMOOTH = .3, DWELL = 1;   // hız ayarları: küçüldükçe yavaşlar
+
+function hcSay(t) { if (hg.msg !== t) { hcMsg.textContent = t; hg.msg = t; } }
+async function loadLandmarker() {
+  const mp = await import(MP_URL + '/vision_bundle.mjs');
+  const files = await mp.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
+  const make = delegate => mp.HandLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: MP_MODEL, delegate }, runningMode: 'VIDEO', numHands: 1,
+    minHandDetectionConfidence: .6, minHandPresenceConfidence: .6, minTrackingConfidence: .5 });
+  try { return await make('GPU'); } catch (e) { return await make('CPU'); }   // ekran kartıyla olmazsa işlemciyle
+}
+function stopHand(msg) {
+  handOn = false; handBusy = false; cancelAnimationFrame(hcRaf); clearTimeout(hcHideT);
+  if (hcStream) hcStream.getTracks().forEach(t => t.stop());            // kamera ışığı söner
+  hcStream = null; hcVideo.srcObject = null; hg.seen = false; hg.pose = 'none'; hcCursor.hidden = true;
+  handBtn.setAttribute('aria-pressed', 'false'); handSpan.textContent = 'El kontrolü';
+  if (msg) { hg.msg = ''; hcSay(msg); hc.hidden = false; hcHideT = setTimeout(() => { if (!handOn && !handBusy) hc.hidden = true; }, 7000); }
+  else hc.hidden = true;
+}
+async function startHand() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { stopHand('Bu tarayıcı kamerayı desteklemiyor.'); return; }
+  handBusy = true; clearTimeout(hcHideT); hc.hidden = false; hg.msg = ''; hcSay('Kamera izni bekleniyor…');
+  handBtn.setAttribute('aria-pressed', 'true'); handSpan.textContent = 'Açılıyor…';
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); }
+  catch (e) {
+    stopHand(e && e.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Adres çubuğundaki kamera simgesinden izin verebilirsin.' : 'Kamera açılamadı. Başka bir uygulama kullanıyor olabilir.');
+    return;
+  }
+  if (!handBusy) { stream.getTracks().forEach(t => t.stop()); return; }   // bu arada kapatıldıysa
+  hcStream = stream; hcVideo.srcObject = stream;
+  try { await hcVideo.play(); } catch (e) { /* sessiz video kendiliğinden oynar */ }
+  if (!landmarker) {
+    hcSay('El modeli yükleniyor… İlk seferde birkaç saniye sürer.');
+    try { landmarker = await loadLandmarker(); }
+    catch (e) { console.warn(e); stopHand('El modeli yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'); return; }
+  }
+  if (!handBusy) return;
+  const vw = hcVideo.videoWidth || 640, vh = hcVideo.videoHeight || 480;
+  hcView.style.aspectRatio = vw + ' / ' + vh; hcDraw.width = vw; hcDraw.height = vh;
+  handBusy = false; handOn = true; handSpan.textContent = 'El kontrolünü kapat'; hcSay('Elini kameraya göster');
+  stopTour(); hcLastT = -1; hcLoop();
+}
+handBtn.addEventListener('click', () => { if (handOn || handBusy) stopHand(); else startHand(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (handOn || handBusy)) stopHand(); });   // sekmeden çıkınca kamera kapansın
+
+function hcLoop() {
+  if (!handOn) return;
+  hcRaf = requestAnimationFrame(hcLoop);
+  lastTouch = performance.now();                              // el kontrolü açıkken galaksi kendi kendine dönmesin
+  if (hcVideo.readyState < 2 || hcVideo.currentTime === hcLastT) return;   // yeni kamera karesi yoksa bekle
+  hcLastT = hcVideo.currentTime;
+  let res;
+  try { res = landmarker.detectForVideo(hcVideo, performance.now()); } catch (e) { return; }
+  handFrame(res && res.landmarks && res.landmarks[0]);
+}
+// Elin şekli: hangi parmaklar açık? Parmak ucu bileğe, orta ekleminden belirgin uzaksa o parmak açıktır.
+function handPose(lm, asp) {
+  const dw = i => Math.hypot((lm[i].x - lm[0].x) * asp, lm[i].y - lm[0].y);
+  const ext = (tip, pip) => dw(tip) > dw(pip) * 1.12;
+  const I = ext(8, 6), M = ext(12, 10), R = ext(16, 14), P = ext(20, 18);
+  if (!I && !M && !R && !P) return 'fist';          // ✊ sabitle
+  if (I && !M && !R && !P) return 'point';          // ☝️ gezegen seç
+  if (I && M && !R && !P) return 'peace';           // ✌️ genel görünüm
+  if (M && R && P) return 'control';                // 👌 / ✋ yakınlaş, uzaklaş, döndür
+  return 'idle';
+}
+// İmlecin altındaki ya da çok yakınındaki gök cismi (küçük gezegenleri tutturmak kolay olsun)
+const hcV = new T.Vector3();
+function pickNear(x, y) {
+  const hit = bodyAt(x, y); if (hit) return hit;
+  const f = (H / 2) / Math.tan(camera.fov * Math.PI / 360);
+  let best = null, bd = 40;
+  for (const b of bodies) {
+    b.mesh.getWorldPosition(hcV); const dist = hcV.distanceTo(camera.position);
+    hcV.project(camera); if (hcV.z > 1) continue;
+    const d = Math.hypot((hcV.x * .5 + .5) * W - x, (-hcV.y * .5 + .5) * H - y) - worldR(b) / dist * f;
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+function drawHand(lm, w, h) {
+  hcCtx.lineCap = 'round'; hcCtx.lineWidth = Math.max(2, w / 160); hcCtx.strokeStyle = 'rgba(190,180,255,.9)';
+  hcCtx.beginPath();
+  for (const [a, b] of HAND_BONES) { hcCtx.moveTo(lm[a].x * w, lm[a].y * h); hcCtx.lineTo(lm[b].x * w, lm[b].y * h); }
+  hcCtx.stroke();
+  if (hg.pose === 'control') {                     // yakınlaşma çizgisi: başparmak ile işaret parmağı
+    hcCtx.strokeStyle = '#ffd27a'; hcCtx.lineWidth = Math.max(3, w / 110);
+    hcCtx.beginPath(); hcCtx.moveTo(lm[4].x * w, lm[4].y * h); hcCtx.lineTo(lm[8].x * w, lm[8].y * h); hcCtx.stroke();
+  }
+  hcCtx.fillStyle = '#fff';
+  for (const q of lm) { hcCtx.beginPath(); hcCtx.arc(q.x * w, q.y * h, Math.max(2.5, w / 130), 0, TAU); hcCtx.fill(); }
+}
+// Her kamera karesinde: eli çiz, elin şeklini anla, ona göre kamerayı oynat
+function handFrame(lm) {
+  const w = hcDraw.width, h = hcDraw.height, asp = w / h, now = performance.now();
+  const dt = Math.min(.1, (now - (hg.t || now)) / 1000); hg.t = now;
+  hcCtx.clearRect(0, 0, w, h);
+  if (!lm) { hg.seen = false; hg.pose = 'none'; hcCursor.hidden = true; hcSay('Elini kameraya göster'); return; }
+
+  const pose = handPose(lm, asp);                  // şekil 3 kare üst üste aynıysa değişsin: titreşim olmasın
+  if (pose === hg.cand) hg.candN++; else { hg.cand = pose; hg.candN = 1; }
+  if (!hg.seen || (hg.candN >= 3 && pose !== hg.pose)) {
+    hg.seen = true; hg.pose = pose; hg.anchor = true; hg.target = null; hg.dwell = 0; hg.peace = 0; hg.peaceDone = false;
+    hcCursor.hidden = pose !== 'point';
+    if (pose === 'point') { hg.cx = W / 2; hg.cy = H / 2; }
+  }
+  drawHand(lm, w, h);
+  if (!page.hidden) { hcCursor.hidden = true; return; }   // bölüm sayfası açıkken kamerayı sayfa yönetir
+
+  if (hg.pose === 'fist') { hcSay('✊ Sabit: kamera olduğu yerde'); return; }
+  if (hg.pose === 'idle') { hcSay('El algılandı'); return; }
+
+  if (hg.pose === 'peace') {                       // ✌️ 0,8 sn tut: genel görünüm
+    if (hg.peaceDone) { hcSay('✌️ Genel görünüm'); return; }
+    if (!focused) { hcSay('✌️ Zaten genel görünümdesin'); return; }
+    hg.peace += dt;
+    if (!hg.peaceDone && hg.peace >= .8) { hg.peaceDone = true; overviewMode(); }
+    hcSay(hg.peaceDone ? '✌️ Genel görünüm' : '✌️ Genel görünüme dönülüyor…');
+    return;
+  }
+
+  if (hg.pose === 'point') {                       // ☝️ işaret parmağı ekranda imleç olur
+    const tx = clamp((1 - lm[8].x - .15) / .7, 0, 1) * W, ty = clamp((lm[8].y - .12) / .6, 0, 1) * H;
+    hg.cx += (tx - hg.cx) * .35; hg.cy += (ty - hg.cy) * .35;
+    hcCursor.style.transform = `translate(${hg.cx.toFixed(1)}px,${hg.cy.toFixed(1)}px)`;
+    const b = pickNear(hg.cx, hg.cy);
+    if (b !== hg.target) { hg.target = b; hg.dwell = 0; if (b && b !== focused) bell(noteOf(b), .025, 1.6); }
+    hcCurName.textContent = b ? b.p.ad : '';
+    if (b && b !== focused) {
+      hg.dwell += dt;
+      if (hg.dwell >= DWELL) { stopTour(); focusOn(b); hg.dwell = 0; }
+      hcSay(`☝️ ${b.p.ad}: tutmaya devam et`);
+    } else hcSay(b ? `☝️ ${b.p.ad} seçili` : '☝️ Bir gezegenin üstünde tut');
+    hcCursor.style.setProperty('--p', b && b !== focused ? Math.min(1, hg.dwell / DWELL).toFixed(3) : 0);
+    return;
+  }
+
+  // 👌 / ✋ yakınlaş, uzaklaş, döndür (el şekil değiştirirken, örneğin yumruğa geçerken, hiç oynatma)
+  if (pose !== 'control') { hg.anchor = true; hcSay('El algılandı'); return; }
+  const d = (a, b) => Math.hypot((a.x - b.x) * asp, a.y - b.y);
+  const pinch = d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1);    // el büyüklüğüne göre parmak aralığı
+  const x = (lm[0].x + lm[9].x) / 2, y = (lm[0].y + lm[9].y) / 2;   // avucun ortası
+  if (hg.anchor) { hg.anchor = false; hg.p = pinch; hg.x = x; hg.y = y; hcSay('El algılandı'); return; }   // şekil değişince zıplamasın
+  const p0 = hg.p, x0 = hg.x, y0 = hg.y;
+  hg.p += (pinch - hg.p) * HAND_SMOOTH; hg.x += (x - hg.x) * HAND_SMOOTH; hg.y += (y - hg.y) * HAND_SMOOTH;
+  const dp = hg.p - p0, dx = -(hg.x - x0) * asp, dy = hg.y - y0;   // görüntü aynalı: sağa giden el sağa döndürür
+  let say = 'El algılandı';
+  if (Math.abs(dp) > .008) { zoom(Math.exp(-dp * HAND_ZOOM)); say = dp > 0 ? 'Yakınlaşıyor' : 'Uzaklaşıyor'; }
+  if (Math.hypot(dx, dy) > .003) { cam.ttheta = null; cam.theta += dx * HAND_TURN; cam.phi = clamp(cam.phi - dy * HAND_TILT, .12, 3); if (say === 'El algılandı') say = 'Döndürülüyor'; }
+  stopTour();
+  hcSay(say);
+}
 
 addEventListener('resize', resize);
 resize();
