@@ -94,7 +94,6 @@ header,.tools,.time,.foot,.label,.tag,.const,.focus{z-index:4}
 .projects li{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0;border-top:1px solid rgba(200,210,255,.22)}
 .projects b{display:block;font-size:17px}
 .projects small{display:block;font-size:14px;color:#b9c0e8}
-.lvl{flex:none;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:rgba(140,230,170,.18);color:#bff3cf}
 .sec a{color:#c9bfff;font-weight:600;overflow-wrap:anywhere}
 /* İletişim: LinkedIn ve GitHub bağlantı kartları */
 .social{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 6px}
@@ -129,8 +128,13 @@ header,.tools,.time,.foot,.label,.tag,.const,.focus{z-index:4}
 .card p{margin:0 0 14px;font-size:15px;line-height:1.5;color:#c9cff0}
 .card .meta{display:flex;flex-wrap:wrap;gap:6px}
 .tech{border:1px solid rgba(200,210,255,.3);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
-.lvl.orta{background:rgba(255,200,110,.18);color:#ffe0a8}
-.lvl.zor{background:rgba(255,120,170,.2);color:#ffc4dc}
+.card .top{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.kind{border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;letter-spacing:.02em;background:rgba(150,140,255,.22);color:#dcd6ff}
+.kind.mobil{background:rgba(120,220,170,.2);color:#c2f2d8}
+.kind.masaustu{background:rgba(120,190,255,.2);color:#cde6ff}
+.kind.otomasyon{background:rgba(255,200,110,.18);color:#ffe0a8}
+.status{border:1px dashed rgba(255,210,122,.6);border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;color:#ffd27a}
+.card .more{display:inline-block;margin-top:14px;font-weight:600;color:#c9bfff}
 .empty{grid-column:1/-1;margin:6px 0;color:#b9c0e8}
 body.page-open header,body.page-open .tools,body.page-open .time,body.page-open .foot,body.page-open .label,body.page-open .tag,body.page-open .focus{visibility:hidden!important}
 /* Kaydırmalı bölüm sayfası: üstte sabit çubuk, altta alt alta dört bölüm */
@@ -215,12 +219,16 @@ Henüz öğrenme sürecimin başında olsam da kendimi geliştirerek bilgi ve de
   <ul class="chips"><li>HTML</li><li>CSS</li><li>Python</li><li>C#</li></ul>
 </template>
 <template id="t-projeler" data-title="Projelerim">
-  <p>Öğrendikçe eklediğim projeler, kolaydan zora doğru.</p>
+  <p>Yaptığım projeler. Öğrendikçe bu liste büyüyecek.</p>
   <ul class="projects">
     <!-- Yeni bir proje bitirdiğinde buraya bir <li> daha ekle.
-         data-level: kolay, orta ya da zor. data-tech: kullandığın diller, virgülle ayır. -->
-    <li data-level="kolay" data-tech="HTML"><span><b>İlk HTML sayfam</b><small>Renkler, linkler, resimler ve sayfa içi bağlantılar</small></span><span class="lvl kolay">Kolay</span></li>
-    <li data-level="kolay" data-tech="HTML, CSS"><span><b>CSS kartları</b><small>Kutu modeli, class ve id ile üç renkli kart sayfası</small></span><span class="lvl kolay">Kolay</span></li>
+         data-type: web ya da mobil (masaustu ve otomasyon da olur).
+         data-tech: kullandığın diller ve araçlar, virgülle ayır.
+         data-status (isteğe bağlı): örneğin "Geliştiriliyor".
+         data-link (isteğe bağlı): projenin adresi; varsa kartta "Projeyi gör" düğmesi çıkar. -->
+    <li data-type="web" data-tech="Next.js, TypeScript, Supabase, Yapay zekâ"><span><b>Aletheia</b><small>Next.js ve TypeScript ile yazdığım, verilerini Supabase'de tutan ve yapay zekâ kullanan rüya yorumlama uygulaması. Rüyaları psikolojik, mitolojik ve spiritüel açıdan yorumluyor; rüya günlüğü, sembol kütüphanesi ve rüya haritası var.</small></span></li>
+    <li data-type="mobil" data-tech="Kotlin, Jetpack Compose, Android"><span><b>Diyet Takip</b><small>Kotlin ve Jetpack Compose ile yazdığım Android uygulaması. Yediklerimi, içtiklerimi, kalorimi, suyumu ve adımlarımı takip ediyor; diyet listemi ve yemeyeceğim yiyecekleri de gösteriyor.</small></span></li>
+    <li data-type="web" data-tech="HTML, CSS, JavaScript"><span><b>Sinema Koltuk Uygulaması</b><small>HTML, CSS ve JavaScript ile yazdığım, salondaki koltukları gösterip seçmeyi sağlayan web uygulaması.</small></span></li>
   </ul>
 </template>
 <template id="t-hobiler" data-title="Hobilerim">
@@ -1121,37 +1129,43 @@ const PAGE_PLANET = { hakkimda: 'dunya', projeler: 'jupiter', hobiler: 'saturn',
 let pageFrom = null, pageSec = null;
 SECS.forEach(id => { const b = document.createElement('button'); b.type = 'button'; b.textContent = secTitle(id); b.dataset.sec = id; b.addEventListener('click', () => openPage(id)); pageTabs.appendChild(b); });
 // Projeler tek bir listeden okunur (Projelerim şablonundaki <li> satırları)
-const LVN = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' };
+const TYPN = { web: 'Web', mobil: 'Mobil', masaustu: 'Masaüstü', otomasyon: 'Otomasyon' };
 function projectList() {
   return [...secTpl('projeler').content.querySelectorAll('.projects li')].map(li => ({
     name: li.querySelector('b').textContent, desc: li.querySelector('small').textContent,
-    level: li.dataset.level || 'kolay', tech: (li.dataset.tech || '').split(',').map(t => t.trim()).filter(Boolean)
+    type: (li.dataset.type || '').trim(), status: (li.dataset.status || '').trim(), link: (li.dataset.link || '').trim(),
+    tech: (li.dataset.tech || '').split(',').map(t => t.trim()).filter(Boolean)
   }));
 }
 function renderLibrary(box) {
   const list = projectList(), intro = document.createElement('p');
-  intro.textContent = 'Öğrendikçe eklediğim projeler. Yeni bir proje bitirdikçe bu kütüphane büyüyecek.';
-  const bar = document.createElement('div'); bar.className = 'filters'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Zorluğa göre süz');
+  intro.textContent = 'Yaptığım projeler. Öğrendikçe bu liste büyüyecek.';
+  const bar = document.createElement('div'); bar.className = 'filters'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Türe göre süz');
   const grid = document.createElement('div'); grid.className = 'cards';
   let cur = 'hepsi';
   const draw = () => {
     grid.replaceChildren();
-    const items = list.filter(p => cur === 'hepsi' || p.level === cur);
-    if (!items.length) { const e = document.createElement('p'); e.className = 'empty'; e.textContent = 'Bu seviyede henüz proje yok. Öğrendikçe burası dolacak.'; grid.appendChild(e); }
+    const items = list.filter(p => cur === 'hepsi' || p.type === cur);
     items.forEach((p, i) => {
       const c = document.createElement('article'); c.className = 'card'; c.style.animationDelay = i * 70 + 'ms';
+      const top = document.createElement('div'); top.className = 'top';
+      if (p.type) { const k = document.createElement('span'); k.className = 'kind ' + p.type; k.textContent = TYPN[p.type] || p.type; top.appendChild(k); }
+      if (p.status) { const st = document.createElement('span'); st.className = 'status'; st.textContent = p.status; top.appendChild(st); }
       const h = document.createElement('h3'); h.textContent = p.name;
       const d = document.createElement('p'); d.textContent = p.desc;
       const m = document.createElement('div'); m.className = 'meta';
-      const lv = document.createElement('span'); lv.className = 'lvl ' + p.level; lv.textContent = LVN[p.level] || p.level; m.appendChild(lv);
       p.tech.forEach(t => { const x = document.createElement('span'); x.className = 'tech'; x.textContent = t; m.appendChild(x); });
-      c.append(h, d, m); grid.appendChild(c);
+      if (top.children.length) c.appendChild(top);
+      c.append(h, d, m);
+      if (p.link) { const a = document.createElement('a'); a.className = 'more'; a.href = p.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Projeyi gör ↗'; c.appendChild(a); }
+      grid.appendChild(c);
     });
     bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lv === cur)));
   };
-  [['hepsi', 'Tümü'], ['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']].forEach(([v, n]) => {
+  const types = Object.keys(TYPN).filter(t => list.some(p => p.type === t));   // sadece projesi olan türler görünür
+  [['hepsi', 'Tümü'], ...types.map(t => [t, TYPN[t]])].forEach(([v, n]) => {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.lv = v;
-    b.textContent = `${n} (${v === 'hepsi' ? list.length : list.filter(p => p.level === v).length})`;
+    b.textContent = `${n} (${v === 'hepsi' ? list.length : list.filter(p => p.type === v).length})`;
     b.addEventListener('click', () => { cur = v; draw(); beep(NOTES[4] * 2, .015); }); bar.appendChild(b);
   });
   draw(); box.replaceChildren(intro, bar, grid);
